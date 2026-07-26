@@ -397,7 +397,7 @@ If you touch a project \`AGENTS.md\` that lacks \`## Maintaining this file\`, ad
 Keep it proportionate: skip \`AGENTS.md\` edits for trivial tasks that produced no durable project knowledge.
 
 # Change log
-Maintain a durable change log at \`$CHANGELOG_FILE\` (\`mkdir -p $CHANGELOG_DIR\` first if it does not exist yet).
+Maintain a durable change log at \`$CHANGELOG_FILE_RAW\` (\`mkdir -p $CHANGELOG_DIR\` first if it does not exist yet).
 Create it early and update it as you work, not as a single dump at the end: record what you did, exactly how you tested it (commands run, evidence, not just "tests pass"), and any hiccups, decisions, or dead ends.
 Give every entry a human-readable timestamp heading such as \`### \$(date "+%Y-%m-%d %H:%M") - short label\`, using the actual current date and time from \`date\` at the moment you write the entry, never a placeholder.
 This is separate from the status file above, which exists only to wake firstmate for supervision; this file is the durable narrative a human reads later.
