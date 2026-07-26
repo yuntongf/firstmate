@@ -291,6 +291,41 @@ test_secondmate_marked_request_reporting_contract() {
   pass "fm-brief.sh: marked requests avoid generic acknowledgements and preserve material reporting"
 }
 
+test_ship_and_scout_changelog_convention() {
+  local home id brief
+  home="$TMP_ROOT/changelog-home"
+  mkdir -p "$home/data"
+
+  id="brief-changelog-ship-e1"
+  FM_HOME="$home" "$ROOT/bin/fm-brief.sh" "$id" some-repo >/dev/null 2>&1
+  brief="$home/data/$id/brief.md"
+  assert_present "$brief" "ship brief was not scaffolded"
+  assert_grep "# Change log" "$brief" "ship brief missing the Change log section"
+  assert_grep "$home/data/changelogs/some-repo/$id.md" "$brief" \
+    "ship brief did not render its absolute, task-specific change-log path"
+  assert_grep "mkdir -p '$home/data/changelogs/some-repo'" "$brief" \
+    "ship brief did not instruct creating the changelogs directory"
+  # shellcheck disable=SC2016  # backticked date invocation must render literally, not expand at scaffold time
+  assert_grep 'timestamp heading such as `### $(date "+%Y-%m-%d %H:%M") - short label`' "$brief" \
+    "ship brief did not require a real, non-placeholder timestamp per change-log entry"
+  assert_grep "It must be finished and coherent before you append \`done:\`" "$brief" \
+    "ship brief did not gate done: on a finished change log"
+  assert_no_grep "<repo-name>" "$brief" "ship brief leaked an unsubstituted changelog placeholder"
+  assert_no_grep "<task-id>" "$brief" "ship brief leaked an unsubstituted changelog placeholder"
+
+  id="brief-changelog-scout-e2"
+  FM_HOME="$home" "$ROOT/bin/fm-brief.sh" "$id" some-repo --scout >/dev/null 2>&1
+  brief="$home/data/$id/brief.md"
+  assert_present "$brief" "scout brief was not scaffolded"
+  assert_grep "$home/data/changelogs/some-repo/$id.md" "$brief" \
+    "scout brief did not render its absolute, task-specific change-log path"
+  assert_grep "cp \"$home/data/$id/report.md\" '$home/data/changelogs/some-repo/$id.md'" "$brief" \
+    "scout brief did not instruct copying the finished report into the change log"
+  assert_no_grep "^# Change log$" "$brief" \
+    "scout brief should not duplicate the ship Change log section; report.md is already the rich deliverable"
+  pass "fm-brief.sh: ship and scout scaffolds render the durable change-log convention"
+}
+
 test_herdr_lab_contract_applies_to_scouts_but_not_secondmates() {
   local home brief status=0
   home="$TMP_ROOT/herdr-kind-home"
@@ -391,6 +426,7 @@ test_ship_project_memory_wording
 test_herdr_lab_contract_is_explicit_and_complete
 test_herdr_lab_contract_quotes_foreign_firstmate_path
 test_herdr_lab_omission_is_loud_for_ship_and_scout
+test_ship_and_scout_changelog_convention
 test_herdr_lab_contract_applies_to_scouts_but_not_secondmates
 test_secondmate_no_projects_charter
 test_secondmate_marked_request_reporting_contract

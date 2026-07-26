@@ -44,6 +44,14 @@
 # it carries the AGENTS.md authoring bar (widely useful knowledge only, pointers
 # over copied detail) and has the crewmate add the fm-ensure-agents-md.sh
 # self-governance section when a touched project AGENTS.md lacks it.
+# Every ship and scout brief also carries a durable change-log convention: a
+# human-readable narrative at data/changelogs/<repo>/<task-id>.md under this
+# firstmate home, separate from the terse state/<id>.status wake log and
+# surviving worktree teardown. Ship tasks maintain that file directly and must
+# finish it before appending done: to the status file. Scout tasks already
+# produce report.md as their rich deliverable, so they copy that finished
+# report into the same changelog path as their last action instead of
+# maintaining a second document.
 # Refuses to overwrite an existing brief.
 set -eu
 
@@ -194,6 +202,11 @@ fi
 
 REPO=${POS[1]}
 
+CHANGELOG_DIR_RAW="$DATA/changelogs/$REPO"
+CHANGELOG_FILE_RAW="$CHANGELOG_DIR_RAW/$ID.md"
+CHANGELOG_DIR=$(shell_quote "$CHANGELOG_DIR_RAW")
+CHANGELOG_FILE=$(shell_quote "$CHANGELOG_FILE_RAW")
+
 if [ "$HERDR_LAB" -eq 1 ]; then
 HERDR_LAB_HELPER=$(shell_quote "$FM_ROOT/bin/fm-herdr-lab.sh")
 # shellcheck disable=SC2016  # single quotes are deliberate: these lines are literal brief text whose backtick-wrapped $(...) and "$HERDR_LAB_SESSION" snippets must reach the reading agent verbatim, not expand at scaffold time; only the '"$VAR"' break-outs interpolate.
@@ -267,6 +280,7 @@ The report is the only thing that survives, so anything worth keeping must be in
 Write your findings to \`$DATA/$ID/report.md\`.
 The report must stand alone: what you did, what you found, the evidence (commands run, output, file:line references), and what you recommend.
 Before reporting done, read and follow \`$FM_ROOT/.agents/skills/decision-hold-lifecycle/SKILL.md\` and pass its shared completion gate for the report and any visual review.
+As your final action, copy the finished report into the durable change log so it lands in the same discoverable place as ship-task change logs: \`mkdir -p $CHANGELOG_DIR && cp "$DATA/$ID/report.md" $CHANGELOG_FILE\`.
 When the report is complete, append \`done: {one-line conclusion}\` to the status file and stop.
 If your findings reveal work that should ship (e.g. you reproduced a bug and the fix is clear), say so in the report; firstmate may promote this task in place, and you would then receive mode-specific ship instructions as a follow-up message.
 EOF
@@ -381,6 +395,13 @@ Record only project knowledge useful to almost every future session.
 For anything the codebase already shows, prefer a pointer to the authoritative file, command, or doc over copying the detail.
 If you touch a project \`AGENTS.md\` that lacks \`## Maintaining this file\`, add that short self-governance section from \`$FM_ROOT/bin/fm-ensure-agents-md.sh\` in the same pass.
 Keep it proportionate: skip \`AGENTS.md\` edits for trivial tasks that produced no durable project knowledge.
+
+# Change log
+Maintain a durable change log at \`$CHANGELOG_FILE\` (\`mkdir -p $CHANGELOG_DIR\` first if it does not exist yet).
+Create it early and update it as you work, not as a single dump at the end: record what you did, exactly how you tested it (commands run, evidence, not just "tests pass"), and any hiccups, decisions, or dead ends.
+Give every entry a human-readable timestamp heading such as \`### \$(date "+%Y-%m-%d %H:%M") - short label\`, using the actual current date and time from \`date\` at the moment you write the entry, never a placeholder.
+This is separate from the status file above, which exists only to wake firstmate for supervision; this file is the durable narrative a human reads later.
+It must be finished and coherent before you append \`done:\` to the status file.
 
 $DOD
 EOF
